@@ -199,6 +199,13 @@ L4.altitude_mm     = C.altitude_mm;
 L4.elevation_m     = C.elevation_m;
 L4.pctValid        = C.pctValid;
 L4.deploymentID    = C.deploymentID;
+% How each deployment was joined (2026-12-02; see chain_deployments.m header).
+% check_L4_anchors_current.m re-derives these from the live survey file.
+L4.anchor            = C.anchor;             % per deployment: survey, platform, dt, method
+L4.anchor_boundaries = C.anchor_boundaries;  % per deployment change: height step flags
+L4.anchor_measured   = C.anchor_measured;    % per burst: deployment offset from a survey
+L4.anchor_rule       = C.anchor_rule;        % rule, thresholds, survey file and sha256
+L4.join_segment      = C.join_segment;       % per burst; bedlevel_mm comparable only within one segment (rule 2026-12-03)
 
 % Helper to extract a scalar field from the matched PUV L2
     function vals = getL2(fieldName)

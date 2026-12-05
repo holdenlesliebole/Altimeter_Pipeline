@@ -17,6 +17,40 @@ cache of a reproducible computation, not a substitute.
 `PUV_Pipeline/shared/site_grain_size.m` and stamped into the L4; nothing forces a rebuild when
 that table changes, and it has changed silently before (see `docs/audit.md` and commit `bed28a7`).
 
+**Anchoring rule changed and TP24 split, 2026-12-03 (HLB decisions; local only, NOT pushed).**
+The 2026-11-19 L4 on reefbreak is now the previous build.
+- `config/TP24_config.m`: each Phase 1 raw `.log` file is its own deployment. The old entries joined
+  two files across a Jan-Feb 2024 service, which hid a ~0.74 m sensor re-set at 5 m. New labels:
+  `MOP586_5m_20240513`, `MOP586_7m_20240814`, `MOP586_10m_20240814`, `MOP586_15m_20240813`; the
+  first-file labels are unchanged. The eight L1-L3 files were reprocessed from raw.
+- `chain_deployments.m` rule `2026-12-03` (default; `ruleVersion="2026-12-02"` reproduces the old rule,
+  checked 0 mm at Solana 7 m): median of all candidate survey offsets, with a 150 mm spread alarm;
+  only survey-anchored deployments are interpolation anchors; the record joins only where both sides
+  are survey-anchored. Elsewhere `bedlevel_mm` restarts at 0, `L4.join_segment` increments, and
+  `elevation_m` is NaN for deployments that are not survey-anchored.
+- Effect: TP 5 m `elevation_m` moved by up to 0.78 m (29 Feb to 10 May 2024); its July 2024 joined
+  step went from +772 mm to -10 mm. `bedlevel_mm` changed at every site with a break or a median
+  offset (TP5 up to 720 mm, TP7 424 mm, TP10 54 mm, TP15 41 mm, SOL7 90 mm; SIO unchanged). Altitude
+  values are unchanged where valid; per-file despiking moved 102 to 716 bursts between valid and NaN.
+- Checks: test_chain_anchoring synthetic 28/28 over four scenarios, break tests 3/3 fired, TP7
+  regression 11/11 plus break; check_L4_anchors_current 20/20 plus break; parents and grain size current.
+- Open: Solana `MOP654_7m_20240119` trips the spread alarm (175 mm). Paper 2 scripts that difference
+  `bedlevel_mm` across a service must now respect `join_segment`.
+- Pre-change L4 and TP24 L1-L3 copies: session scratchpad only (51 MB); delete once this build is
+  accepted. Details: `docs/PROPOSAL_anchoring_rule_2026-12-02.md`.
+
+**L4 anchoring record added 2026-12-02 (local only, NOT pushed).** `chain_deployments.m` now
+stamps how each deployment was joined into `L4.anchor`, `L4.anchor_boundaries`,
+`L4.anchor_measured` and `L4.anchor_rule`. That covers the anchor survey and its platform,
+the time to it, whether the offset was interpolated, and flags for sensor height steps at
+deployment changes. All six local L4 files were rebuilt. They match the 2026-11-19 reefbreak
+files on all 63 existing fields; only the four new fields and `builtAt` differ. Before the
+copy, local and server sha256 matched 6/6; those hashes are the 2026-11-19 manifest. **Before trusting
+`L4.elevation_m`, run `CODES/check_L4_anchors_current.m`** (19/19 current on 2026-12-02; break
+test fires). Tests: `CODES/test_chain_anchoring.m` (synthetic 15/15, break 3/3; with
+`'../outputs/L4/L4_TP_7m.mat'` the 7 m case, 12/12). Findings and proposed rule changes (not adopted):
+`docs/PROPOSAL_anchoring_rule_2026-12-02.md`.
+
 **L4 rebuilt 2026-11-16 and pushed to reefbreak 2026-11-16 (server sha256 = local, 11/11).** The
 six L4 files (`L4_TP_{5,7,10,15}m`, `L4_SIO_6m`, `L4_SOL_7m`) were rebuilt with `run_L4.m` from the
 PUV_Pipeline beam-step rebuild of all 66 PUV records, PUV catalog 2026-11-17.1 (L1 beam-step
