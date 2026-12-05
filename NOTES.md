@@ -17,8 +17,16 @@ cache of a reproducible computation, not a substitute.
 `PUV_Pipeline/shared/site_grain_size.m` and stamped into the L4; nothing forces a rebuild when
 that table changes, and it has changed silently before (see `docs/audit.md` and commit `bed28a7`).
 
-**Anchoring rule changed and TP24 split, 2026-12-03 (HLB decisions; local only, NOT pushed).**
-The 2026-11-19 L4 on reefbreak is now the previous build.
+**Anchoring rule changed and TP24 split, 2026-12-03 (HLB decisions); pushed to reefbreak 2026-12-05.**
+Pushed in two passes, each verified server sha256 = MANIFEST.sha256 = local: 35/35 (24 TorreyPines
+L1-L3 files changed or new, six L4, five figures), then 11/11 after `run_L4` was rerun because the
+same day's PUV TOR23W 10 m P/T cutoff publish had left `L4_TP_10m` parent stamps STALE (PUV means
+moved at most 0.2 mm/s on 226 bursts; every other field identical). After pass 2:
+`check_L4_parents_current` 42/42, `check_L4_anchors_current` 20/20. Manifest 225 lines. Pre-push
+server hashes: `PUV_Pipeline/docs/archive_snapshot_manifests/pre_anchoring{,_pass2}_altimeter_2026-12-05_manifest.csv`.
+Server README has a 2026-12-05 section. Independent check (2026-12-05): each candidate survey's
+Z1Dmean at X_shore matches the stamp 34/34; per survey-anchored deployment the median of L4
+elevation_m minus survey z is 0 within 2 mm, 20/20; break (+50 mm) fired.
 - `config/TP24_config.m`: each Phase 1 raw `.log` file is its own deployment. The old entries joined
   two files across a Jan-Feb 2024 service, which hid a ~0.74 m sensor re-set at 5 m. New labels:
   `MOP586_5m_20240513`, `MOP586_7m_20240814`, `MOP586_10m_20240814`, `MOP586_15m_20240813`; the
@@ -36,8 +44,8 @@ The 2026-11-19 L4 on reefbreak is now the previous build.
   regression 11/11 plus break; check_L4_anchors_current 20/20 plus break; parents and grain size current.
 - Open: Solana `MOP654_7m_20240119` trips the spread alarm (175 mm). Paper 2 scripts that difference
   `bedlevel_mm` across a service must now respect `join_segment`.
-- Pre-change L4 and TP24 L1-L3 copies: session scratchpad only (51 MB); delete once this build is
-  accepted. Details: `docs/PROPOSAL_anchoring_rule_2026-12-02.md`.
+- Pre-change L4 and TP24 L1-L3 copies were in another session's scratchpad only (51 MB); the
+  server hash records above replace them. Details: `docs/PROPOSAL_anchoring_rule_2026-12-02.md`.
 
 **L4 anchoring record added 2026-12-02 (local only, NOT pushed).** `chain_deployments.m` now
 stamps how each deployment was joined into `L4.anchor`, `L4.anchor_boundaries`,
